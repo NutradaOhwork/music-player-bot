@@ -52,13 +52,14 @@ async function searchYouTube(query) {
       if (videoId) {
         const cleanUrl = `https://www.youtube.com/watch?v=${videoId}`;
         const info = await play.video_info(cleanUrl);
+        const isLive = info.video_details.live ?? false;
         return {
           songs: [{
             title: info.video_details.title,
             url: info.video_details.url,
-            duration: info.video_details.durationInSec,
+            duration: isLive ? null : info.video_details.durationInSec,
             thumbnail: info.video_details.thumbnails[0]?.url,
-            info, // เก็บ info ไว้ใช้ stream_from_info ตอนเล่น
+            isLive,
           }],
           isPlaylist: false,
         };

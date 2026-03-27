@@ -169,9 +169,10 @@ client.login(process.env.DISCORD_TOKEN).catch((err) => {
   console.error('❌ Login ล้มเหลว:', err.message);
 });
 
-// Keep-alive HTTP server สำหรับ Render Web Service
-const http = require('http');
-const PORT = process.env.PORT || 3000;
-http.createServer((_, res) => res.end('OK')).listen(PORT, () => {
-  console.log(`HTTP server listening on port ${PORT}`);
-});
+// Keep-alive HTTP server สำหรับ Render Web Service (ไม่รันถ้าเป็น local)
+if (process.env.PORT) {
+  const http = require('http');
+  http.createServer((_, res) => res.end('OK')).listen(process.env.PORT, () => {
+    console.log(`HTTP server listening on port ${process.env.PORT}`);
+  });
+}

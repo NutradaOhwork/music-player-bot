@@ -15,11 +15,11 @@ function formatDuration(seconds) {
 
 function buildNowPlayingEmbed(song, position = null) {
   const embed = new EmbedBuilder()
-    .setColor(0xff0000)
-    .setTitle('▶️ กำลังเล่น')
+    .setColor(song.isLive ? 0xff0000 : 0xff0000)
+    .setTitle(song.isLive ? '🔴 LIVE — กำลังเล่น' : '▶️ กำลังเล่น')
     .setDescription(`**[${song.title}](${song.url})**`)
     .setThumbnail(song.thumbnail || null)
-    .addFields({ name: '⏱️ ความยาว', value: formatDuration(song.duration), inline: true });
+    .addFields({ name: '⏱️ ความยาว', value: song.isLive ? '🔴 Live' : formatDuration(song.duration), inline: true });
 
   if (position) {
     embed.addFields({ name: '📋 ตำแหน่งใน Queue', value: `#${position}`, inline: true });

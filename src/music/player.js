@@ -1,7 +1,7 @@
 const { createAudioPlayer, createAudioResource, AudioPlayerStatus, VoiceConnectionStatus, StreamType } = require('@discordjs/voice');
-const { create } = require('youtube-dl-exec');
-// ใช้ system yt-dlp (ติดตั้งผ่าน pip บน server)
-const youtubedl = create('yt-dlp');
+const ytdlExec = require('youtube-dl-exec');
+// บน server ใช้ system yt-dlp (pip install yt-dlp), local ใช้ bundled binary
+const youtubedl = process.env.YOUTUBE_DL_SKIP_DOWNLOAD ? ytdlExec.create('yt-dlp') : ytdlExec;
 const { getQueue, deleteQueue } = require('./queue');
 
 function createPlayer() {
@@ -11,12 +11,21 @@ function createPlayer() {
 async function playSong(queue, song) {
   try {
     console.log('[player] Streaming URL:', song.url);
+    const format = song.isLive
+      ? 'bestaudio/best'  // live stream ไม่ filter codec
+      : 'bestaudio[ext=webm]/bestaudio/best';
+
     const subprocess = youtubedl.exec(song.url, {
-      format: 'bestaudio[ext=webm]/bestaudio/best',
+      format,
       output: '-',
       quiet: true,
       noWarnings: true,
+      ...(song.isLive && { noPlaylistReverse: true }),
     }, { stdio: ['ignore', 'pipe', 'ignore'] });
+
+    subprocess.on?.('error', (err) => console.error('[player] subprocess error:', err.message));
+    subprocess.catch?.((err) => console.error('[player] subprocess exit:', err.exitCode ?? err.message));
+
     const resource = createAudioResource(subprocess.stdout, {
       inputType: StreamType.Arbitrary,
     });
